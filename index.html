@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Smart Attendance System</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="noise-overlay"></div>
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon">
+        <svg viewBox="0 0 40 40" fill="none">
+          <circle cx="20" cy="14" r="7" stroke="currentColor" stroke-width="2"/>
+          <path d="M6 36c0-7.732 6.268-14 14-14s14 6.268 14 14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="32" cy="10" r="4" fill="var(--accent)" opacity="0.9"/>
+          <path d="M29.5 10l2 2 3-3" stroke="white" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <span class="brand-name">FaceTrack</span>
+        <span class="brand-sub">Attendance AI</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a href="#" class="nav-item active" data-section="dashboard">
+        <span class="nav-icon">⬡</span>
+        <span>Dashboard</span>
+      </a>
+      <a href="#" class="nav-item" data-section="live">
+        <span class="nav-icon">◉</span>
+        <span>Live Camera</span>
+        <span class="nav-badge live-badge">LIVE</span>
+      </a>
+      <a href="#" class="nav-item" data-section="records">
+        <span class="nav-icon">▦</span>
+        <span>Records</span>
+      </a>
+      <a href="#" class="nav-item" data-section="students">
+        <span class="nav-icon">◈</span>
+        <span>Students</span>
+      </a>
+      <a href="#" class="nav-item" data-section="analytics">
+        <span class="nav-icon">◇</span>
+        <span>Analytics</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="system-status">
+        <span class="status-dot active"></span>
+        <span>System Online</span>
+      </div>
+      <div class="status-time" id="sidebar-time">--:--:--</div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <h1 class="page-title" id="page-title">Dashboard</h1>
+        <div class="breadcrumb">Smart Attendance System / <span id="breadcrumb-sub">Overview</span></div>
+      </div>
+      <div class="topbar-right">
+        <div class="search-box">
+          <span class="search-icon">⌕</span>
+          <input type="text" placeholder="Search students, records..." id="global-search" />
+        </div>
+        <div class="date-chip">
+          <span id="topbar-date">--</span>
+        </div>
+        <button class="btn-capture" id="btn-quick-capture">
+          <span>◉</span> Capture
+        </button>
+      </div>
+    </header>
+
+    <!-- ===== DASHBOARD SECTION ===== -->
+    <section class="section active" id="section-dashboard">
+      <!-- Stats Row -->
+      <div class="stats-grid">
+        <div class="stat-card" style="--clr: var(--accent)">
+          <div class="stat-icon">◈</div>
+          <div class="stat-info">
+            <div class="stat-value" id="stat-total">—</div>
+            <div class="stat-label">Total Students</div>
+          </div>
+          <div class="stat-trend up">+3 this month</div>
+        </div>
+        <div class="stat-card" style="--clr: #4ade80">
+          <div class="stat-icon">✓</div>
+          <div class="stat-info">
+            <div class="stat-value" id="stat-present">—</div>
+            <div class="stat-label">Present Today</div>
+          </div>
+          <div class="stat-trend up" id="trend-present">—</div>
+        </div>
+        <div class="stat-card" style="--clr: #f87171">
+          <div class="stat-icon">✕</div>
+          <div class="stat-info">
+            <div class="stat-value" id="stat-absent">—</div>
+            <div class="stat-label">Absent Today</div>
+          </div>
+          <div class="stat-trend down" id="trend-absent">—</div>
+        </div>
+        <div class="stat-card" style="--clr: #facc15">
+          <div class="stat-icon">%</div>
+          <div class="stat-info">
+            <div class="stat-value" id="stat-rate">—</div>
+            <div class="stat-label">Attendance Rate</div>
+          </div>
+          <div class="stat-trend" id="trend-rate">Today</div>
+        </div>
+      </div>
+
+      <!-- Charts Row -->
+      <div class="charts-row">
+        <div class="chart-card wide">
+          <div class="chart-header">
+            <div>
+              <div class="chart-title">Weekly Attendance Trend</div>
+              <div class="chart-sub">Last 7 days overview</div>
+            </div>
+            <div class="chart-legend">
+              <span class="legend-dot" style="background:var(--accent)"></span>Present
+              <span class="legend-dot" style="background:#f87171"></span>Absent
+            </div>
+          </div>
+          <canvas id="weeklyChart" height="110"></canvas>
+        </div>
+        <div class="chart-card">
+          <div class="chart-header">
+            <div>
+              <div class="chart-title">Today's Split</div>
+              <div class="chart-sub">Present vs Absent</div>
+            </div>
+          </div>
+          <canvas id="donutChart" height="160"></canvas>
+          <div class="donut-center" id="donut-label">—</div>
+        </div>
+      </div>
+
+      <!-- Recent Logs -->
+      <div class="table-card">
+        <div class="table-header">
+          <div class="chart-title">Recent Attendance Logs</div>
+          <div class="table-controls">
+            <input type="text" placeholder="Filter..." class="filter-input" id="log-filter" />
+            <button class="btn-export" id="btn-export-csv">Export CSV</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="att-table" id="attendance-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Student Name</th>
+                <th>Student ID</th>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Status</th>
+                <th>Confidence</th>
+              </tr>
+            </thead>
+            <tbody id="attendance-tbody">
+              <tr><td colspan="7" class="loading-cell">Loading attendance data...</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="table-footer">
+          <span id="table-count">Showing 0 records</span>
+          <div class="pagination" id="pagination"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== LIVE CAMERA SECTION ===== -->
+    <section class="section" id="section-live">
+      <div class="live-layout">
+        <div class="camera-panel">
+          <div class="camera-frame">
+            <div class="camera-corner tl"></div>
+            <div class="camera-corner tr"></div>
+            <div class="camera-corner bl"></div>
+            <div class="camera-corner br"></div>
+            <video id="webcam-feed" autoplay playsinline muted></video>
+            <canvas id="face-canvas"></canvas>
+            <div class="camera-overlay-text" id="cam-status-text">Camera Initializing...</div>
+            <div class="scan-line"></div>
+          </div>
+          <div class="camera-controls">
+            <button class="btn-cam" id="btn-start-cam">▶ Start Camera</button>
+            <button class="btn-cam secondary" id="btn-stop-cam" disabled>■ Stop</button>
+            <button class="btn-cam accent" id="btn-mark-attendance" disabled>⬡ Mark Attendance</button>
+          </div>
+        </div>
+
+        <div class="recognition-panel">
+          <div class="recog-header">
+            <div class="chart-title">Recognition Feed</div>
+            <div class="recog-status" id="recog-status">
+              <span class="status-dot"></span> Idle
+            </div>
+          </div>
+
+          <div class="detected-card" id="detected-face-card">
+            <div class="detected-avatar" id="detected-avatar">?</div>
+            <div class="detected-info">
+              <div class="detected-name" id="detected-name">No Face Detected</div>
+              <div class="detected-id" id="detected-id">Waiting for camera input...</div>
+              <div class="confidence-bar-wrap">
+                <div class="confidence-bar" id="confidence-bar" style="width:0%"></div>
+              </div>
+              <div class="confidence-label" id="confidence-label">Confidence: 0%</div>
+            </div>
+          </div>
+
+          <div class="live-log-list" id="live-log-list">
+            <div class="live-log-empty">Recognition events will appear here</div>
+          </div>
+
+          <div class="recog-stats-mini">
+            <div class="mini-stat">
+              <div class="mini-val" id="mini-detected">0</div>
+              <div class="mini-lbl">Detected</div>
+            </div>
+            <div class="mini-stat">
+              <div class="mini-val" id="mini-marked">0</div>
+              <div class="mini-lbl">Marked</div>
+            </div>
+            <div class="mini-stat">
+              <div class="mini-val" id="mini-skip">0</div>
+              <div class="mini-lbl">Skipped</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== RECORDS SECTION ===== -->
+    <section class="section" id="section-records">
+      <div class="records-filters">
+        <div class="filter-group">
+          <label>Date Range</label>
+          <input type="date" id="filter-date-from" class="filter-input" />
+          <span>to</span>
+          <input type="date" id="filter-date-to" class="filter-input" />
+        </div>
+        <div class="filter-group">
+          <label>Status</label>
+          <select id="filter-status" class="filter-input">
+            <option value="">All</option>
+            <option value="Present">Present</option>
+            <option value="Absent">Absent</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label>Search</label>
+          <input type="text" id="filter-name" placeholder="Name or ID..." class="filter-input" />
+        </div>
+        <button class="btn-capture" id="btn-apply-filters">Apply Filters</button>
+      </div>
+
+      <div class="table-card">
+        <div class="table-header">
+          <div class="chart-title">All Attendance Records</div>
+          <button class="btn-export" id="btn-export-all">Export All</button>
+        </div>
+        <div class="table-wrap">
+          <table class="att-table">
+            <thead>
+              <tr>
+                <th>#</th><th>Name</th><th>ID</th><th>Date</th><th>Time</th><th>Status</th><th>Confidence</th><th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="records-tbody">
+              <tr><td colspan="8" class="loading-cell">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== STUDENTS SECTION ===== -->
+    <section class="section" id="section-students">
+      <div class="students-header">
+        <div class="chart-title">Student Management</div>
+        <button class="btn-capture" id="btn-add-student">+ Add Student</button>
+      </div>
+
+      <!-- Add Student Modal (inline) -->
+      <div class="add-student-form" id="add-student-form" style="display:none">
+        <div class="form-title">Register New Student</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" id="new-name" class="filter-input" placeholder="John Doe" />
+          </div>
+          <div class="form-group">
+            <label>Student ID</label>
+            <input type="text" id="new-id" class="filter-input" placeholder="STU001" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" id="new-email" class="filter-input" placeholder="student@school.edu" />
+          </div>
+          <div class="form-group">
+            <label>Department</label>
+            <input type="text" id="new-dept" class="filter-input" placeholder="Computer Science" />
+          </div>
+        </div>
+        <div class="form-actions">
+          <button class="btn-capture" id="btn-save-student">Save Student</button>
+          <button class="btn-export" id="btn-cancel-add">Cancel</button>
+        </div>
+      </div>
+
+      <div class="students-grid" id="students-grid">
+        <div class="loading-cell">Loading students...</div>
+      </div>
+    </section>
+
+    <!-- ===== ANALYTICS SECTION ===== -->
+    <section class="section" id="section-analytics">
+      <div class="charts-row">
+        <div class="chart-card wide">
+          <div class="chart-header">
+            <div>
+              <div class="chart-title">Monthly Attendance Overview</div>
+              <div class="chart-sub">Per-student attendance percentage this month</div>
+            </div>
+          </div>
+          <canvas id="barChart" height="130"></canvas>
+        </div>
+        <div class="chart-card">
+          <div class="chart-header">
+            <div>
+              <div class="chart-title">Department Split</div>
+            </div>
+          </div>
+          <canvas id="deptChart" height="160"></canvas>
+        </div>
+      </div>
+
+      <div class="analytics-table-row">
+        <div class="table-card">
+          <div class="table-header">
+            <div class="chart-title">Top Performers</div>
+          </div>
+          <table class="att-table" id="top-table">
+            <thead><tr><th>Rank</th><th>Name</th><th>ID</th><th>Days Present</th><th>%</th></tr></thead>
+            <tbody id="top-tbody"><tr><td colspan="5" class="loading-cell">Loading...</td></tr></tbody>
+          </table>
+        </div>
+        <div class="table-card">
+          <div class="table-header">
+            <div class="chart-title">Needs Attention</div>
+          </div>
+          <table class="att-table" id="low-table">
+            <thead><tr><th>Rank</th><th>Name</th><th>ID</th><th>Days Present</th><th>%</th></tr></thead>
+            <tbody id="low-tbody"><tr><td colspan="5" class="loading-cell">Loading...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Toast Notification -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
