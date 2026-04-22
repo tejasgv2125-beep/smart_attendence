@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>AttendX Pro</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="loader">Loading...</div>
+
+<div class="sidebar">
+  <h2 style="font-size:28px; font-weight:600;">
+  🚀 Smart Attendance Dashboard
+</h2>
+  <ul>
+    <li>Dashboard</li>
+    <li>Students</li>
+  </ul>
+</div>
+
+<div class="main">
+
+  <div class="topbar">
+    <h2>Dashboard</h2>
+    <input id="search" placeholder="Search..." onkeyup="searchStudent()">
+    <button onclick="toggleTheme()">🌙</button>
+  </div>
+
+  <div class="actions">
+    <button onclick="startDay()">📅 New Day</button>
+    <button onclick="startFace()">🎥 Face</button>
+  </div>
+
+  <div class="stats">
+    <div class="stat-card"><h3 id="count">0</h3><p>Students</p></div>
+    <div class="stat-card"><h3 id="days">0</h3><p>Days</p></div>
+  </div>
+
+  <div class="card">
+    <input id="name" placeholder="Enter name">
+    <button onclick="addStudent()">Add Student</button>
+  </div>
+
+  <div class="card">
+    <div id="list"></div>
+  </div>
+
+  <div class="card">
+    <canvas id="chart"></canvas>
+  </div>
+
+  <div class="card">
+    <canvas id="pieChart"></canvas>
+  </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
