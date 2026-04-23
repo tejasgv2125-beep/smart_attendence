@@ -3,19 +3,26 @@
 //  File: backend/server.js
 // ============================================================
 require('dotenv').config();
-const express  = require('express');
-const mysql    = require('mysql2/promise');
-const cors     = require('cors');
-const moment   = require('moment');
 
-const app  = express();
+const express = require('express');
+const mysql = require('mysql2/promise');
+const cors = require('cors');
+const moment = require('moment');
+const path = require('path');
+
+const app = express();
 const PORT = process.env.PORT || 3000;
 
-// ─── Middleware ───────────────────────────────────────────
+// ✅ middleware first
 app.use(cors({ origin: '*' }));
 app.use(express.json());
-app.use(express.static('../frontend'));
 
+// ✅ THEN static + route (CORRECT POSITION)
+
+
+app.get('/', (req, res) => {
+  res.sendFile(path.join(__dirname, '../frontend/index.html'));
+});
 // ─── MySQL Connection Pool ────────────────────────────────
 const pool = mysql.createPool({
   host     : process.env.DB_HOST || 'localhost',
